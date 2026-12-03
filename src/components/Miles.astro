@@ -1,0 +1,66 @@
+---
+import SectionHeading from './SectionHeading.astro';
+
+const first = [
+  { t: 'Adoption de l’IA', d: 'Identifier où l’IA fait gagner du temps à vos équipes et la mettre en place concrètement.' },
+  { t: 'Business analysis', d: 'Comprendre vos processus, formaliser le besoin, écrire un cahier des charges clair.' },
+  { t: 'Cadrage & prototype', d: 'Prioriser, chiffrer et valider l’idée avec un prototype avant d’investir.' },
+];
+const last = [
+  { t: 'Mise en ligne', d: 'Hébergement, nom de domaine, DNS, e-mails, HTTPS : tout est branché et vérifié.' },
+  { t: 'Sécurité & connexions', d: 'Sauvegardes, accès, RGPD, intégrations avec vos outils (CRM, paiement, analytics).' },
+  { t: 'Adoption par le business', d: 'Former les équipes, documenter, accompagner les premières semaines d’utilisation.' },
+];
+---
+<section id="miles" class="py-24 relative overflow-hidden">
+  <div class="max-w-6xl mx-auto px-4">
+    <SectionHeading
+      eyebrow="First & Last Miles"
+      title="L'ouverture et la finale : là où les parties se gagnent."
+      intro="Le milieu de partie, beaucoup savent le jouer. Les projets échouent plus souvent au début, faute de cadrage, ou à la fin, faute de mise en ligne et d'adoption. C'est là que j'interviens."
+    />
+    <div class="grid gap-6 lg:grid-cols-[1fr_auto_1fr] items-stretch">
+      <div class="rounded-box bg-base-200 border border-base-300 p-8">
+        <div class="flex items-center gap-3 mb-6">
+          <span class="glyph text-5xl text-primary" aria-hidden="true">♙</span>
+          <div>
+            <p class="text-xs uppercase tracking-widest opacity-60">First mile · L'ouverture</p>
+            <h3 class="font-display text-2xl font-semibold">Bien démarrer</h3>
+          </div>
+        </div>
+        <ul class="space-y-5">
+          {first.map((i) => (
+            <li class="flex gap-3">
+              <span class="text-primary mt-1" aria-hidden="true">◆</span>
+              <div><p class="font-semibold">{i.t}</p><p class="text-base-content/70 text-sm mt-1">{i.d}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="hidden lg:flex flex-col items-center justify-center gap-3 px-2 text-center" aria-hidden="true">
+        <div class="w-px flex-1 bg-gradient-to-b from-transparent via-base-300 to-transparent"></div>
+        <p class="text-xs uppercase tracking-widest opacity-50 [writing-mode:vertical-rl] rotate-180">Milieu de partie · vous jouez</p>
+        <div class="w-px flex-1 bg-gradient-to-b from-transparent via-base-300 to-transparent"></div>
+      </div>
+
+      <div class="rounded-box bg-base-200 border border-base-300 p-8">
+        <div class="flex items-center gap-3 mb-6">
+          <span class="glyph text-5xl text-primary" aria-hidden="true">♔</span>
+          <div>
+            <p class="text-xs uppercase tracking-widest opacity-60">Last mile · La finale</p>
+            <h3 class="font-display text-2xl font-semibold">Bien finir</h3>
+          </div>
+        </div>
+        <ul class="space-y-5">
+          {last.map((i) => (
+            <li class="flex gap-3">
+              <span class="text-primary mt-1" aria-hidden="true">◆</span>
+              <div><p class="font-semibold">{i.t}</p><p class="text-base-content/70 text-sm mt-1">{i.d}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,15 @@
+# /etc/systemd/system/thewebmaster.service
+[Unit]
+Description=thewebmaster.pro (Astro Node)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=/var/www/thewebmaster-pro-site
+ExecStart=/usr/bin/npm start
+Restart=on-failure
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,43 @@
+---
+import { bookingHref } from '../data/site';
+// Mini-échiquier décoratif : quelques pièces placées sur une grille 8×8
+const placed: Record<string, string> = { '0-4': '♜', '1-2': '♟', '2-5': '♞', '3-3': '♙', '4-4': '♛', '5-1': '♗', '6-6': '♙', '7-3': '♔' };
+---
+<section class="relative overflow-hidden">
+  <div class="chessboard chessboard-fade absolute inset-0 -z-10" aria-hidden="true"></div>
+  <div class="max-w-6xl mx-auto px-4 pt-16 pb-20 sm:pt-24 sm:pb-28 grid lg:grid-cols-[1.2fr_1fr] gap-14 items-center">
+    <div>
+      <p class="badge badge-outline badge-primary mb-6">Webmaster à Bruxelles · WordPress & sur-mesure</p>
+      <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.05] text-balance">
+        Votre stratégie digitale, <span class="text-gold-gradient">coup après coup.</span>
+      </h1>
+      <p class="mt-6 text-lg text-base-content/80 max-w-xl text-pretty">
+        Sites web et e-commerce, SEO, SEA et réseaux sociaux. Je prépare l'ouverture de vos projets avec l'IA,
+        je sécurise la finale jusqu'à la mise en ligne, et je peux même jouer la partie <em>avec</em> vous.
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={bookingHref} class="btn btn-primary btn-lg">Réserver un appel découverte</a>
+        <a href="#services" class="btn btn-ghost btn-lg">Voir les services</a>
+      </div>
+      <dl class="mt-12 grid grid-cols-3 gap-6 max-w-md text-sm">
+        <div><dt class="opacity-60">Spécialité</dt><dd class="font-semibold mt-1">WordPress</dd></div>
+        <div><dt class="opacity-60">Sur-mesure</dt><dd class="font-semibold mt-1">Vibe coding</dd></div>
+        <div><dt class="opacity-60">Formation</dt><dd class="font-semibold mt-1">Do It Together</dd></div>
+      </dl>
+    </div>
+    <div class="hidden sm:block" aria-hidden="true">
+      <div class="grid grid-cols-8 aspect-square max-w-md mx-auto rounded-box overflow-hidden border border-primary/30 shadow-2xl shadow-primary/10 rotate-2">
+        {Array.from({ length: 64 }, (_, i) => {
+          const r = Math.floor(i / 8), c = i % 8;
+          const glyph = placed[`${r}-${c}`];
+          const dark = (r + c) % 2 === 1;
+          return (
+            <div class:list={['flex items-center justify-center', dark ? 'bg-base-300' : 'bg-secondary/85']}>
+              {glyph && <span class:list={['glyph text-3xl md:text-4xl', '♔♕♖♗♘♙'.includes(glyph) ? 'text-primary drop-shadow' : dark ? 'text-base-100' : 'text-base-200']}>{glyph}</span>}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</section>

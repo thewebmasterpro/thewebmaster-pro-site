@@ -1,0 +1,22 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Booking from '../components/Booking.astro';
+---
+<Layout
+  title="Prendre rendez-vous"
+  description="Réservez un appel découverte gratuit avec The Webmaster : site web, e-commerce, SEO, SEA, formations DIT ou IA en entreprise."
+>
+  <section class="relative overflow-hidden">
+    <div class="chessboard chessboard-fade absolute inset-0 -z-10" aria-hidden="true"></div>
+    <div class="max-w-6xl mx-auto px-4 pt-16 pb-10">
+      <p class="text-primary text-xs font-semibold uppercase tracking-[0.2em] mb-3">Rendez-vous</p>
+      <h1 class="font-display text-4xl sm:text-5xl font-semibold leading-tight text-balance">Réservez votre coup d'ouverture.</h1>
+      <p class="mt-4 text-lg text-base-content/80 max-w-2xl">
+        30 minutes pour parler de votre projet, sans engagement. Choisissez un créneau, la confirmation arrive aussitôt par e-mail.
+      </p>
+    </div>
+  </section>
+  <div class="max-w-6xl mx-auto px-4 pb-24">
+    <Booking />
+  </div>
+</Layout>

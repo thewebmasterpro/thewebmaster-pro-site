@@ -1,0 +1,24 @@
+---
+import SectionHeading from './SectionHeading.astro';
+const faqs = [
+  { q: 'WordPress ou sur-mesure, comment choisir ?', a: "WordPress convient à la plupart des sites vitrines et boutiques : vous gardez la main sur le contenu et l'écosystème est immense. Le sur-mesure en vibe coding est pertinent pour un outil métier, un configurateur ou une expérience très spécifique. On tranche ensemble lors de l'appel découverte." },
+  { q: "C'est quoi exactement une formation DIT ?", a: "Do It Together : on réalise votre projet ensemble, en séances. Après un appel découverte, vous recevez une estimation, on définit le scope et le déroulé, puis après chaque séance vous recevez une feuille de route jusqu'au prochain rendez-vous." },
+  { q: 'Que signifie « first & last miles » ?', a: "Le first mile, c'est le démarrage : cadrage, business analysis et mise en place de l'IA pour bien lancer le projet. Le last mile, c'est la fin : mise en ligne, sécurité, connexions avec vos outils et adoption par les équipes. Je peux intervenir sur l'un, l'autre ou les deux, même si une autre équipe gère le milieu." },
+  { q: 'Les projets du portfolio sont-ils de vrais clients ?', a: "Non, ce sont des démonstrations construites pour illustrer ce que je fais. Elles reprennent des cas typiques et des techniques que j'utilise en mission." },
+  { q: 'Travaillez-vous en dehors de Bruxelles ?', a: 'Oui. Je suis basé à Bruxelles et je travaille avec des clients partout en Belgique et en francophonie, en visio ou sur place.' },
+];
+---
+<section id="faq" class="py-24 bg-base-200">
+  <div class="max-w-3xl mx-auto px-4">
+    <SectionHeading eyebrow="FAQ" title="Questions fréquentes" center />
+    <div class="space-y-3">
+      {faqs.map((f, i) => (
+        <div class="collapse collapse-plus bg-base-100 border border-base-300">
+          <input type="radio" name="faq" checked={i === 0} aria-label={f.q} />
+          <h3 class="collapse-title font-semibold">{f.q}</h3>
+          <div class="collapse-content text-base-content/75"><p>{f.a}</p></div>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

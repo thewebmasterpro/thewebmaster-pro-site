@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import SectionHeading from './SectionHeading.astro';
+import DemoCover from './DemoCover.astro';
+
+const demos = (await getCollection('demos', ({ data }) => !data.draft)).sort((a, b) => a.data.order - b.data.order);
+---
+<section id="portfolio" class="py-24">
+  <div class="max-w-6xl mx-auto px-4">
+    <SectionHeading
+      eyebrow="Portfolio"
+      title="Quelques ouvertures à étudier."
+      intro="Des projets de démonstration pour vous montrer ce qu'il est possible de faire. Les marques sont fictives, les techniques sont bien réelles. De nouvelles démos arrivent régulièrement."
+    />
+    <div class="grid gap-6 sm:grid-cols-2">
+      {demos.map((d) => (
+        <a href={`/portfolio/${d.id}/`} class="card bg-base-200 border border-base-300 hover:border-primary/60 transition-colors group overflow-hidden">
+          <figure class="aspect-[16/9]">
+            <DemoCover piece={d.data.piece} cover={d.data.cover} alt={`Visuel de la démo ${d.data.title}`} class="group-hover:scale-[1.03] transition-transform duration-500" />
+          </figure>
+          <div class="card-body">
+            <div class="flex items-center gap-2">
+              <span class="badge badge-primary badge-sm">Démo</span>
+              <span class="badge badge-outline badge-sm">{d.data.category}</span>
+            </div>
+            <h3 class="card-title font-display text-xl">{d.data.title}</h3>
+            <p class="text-base-content/75">{d.data.summary}</p>
+            <ul class="flex flex-wrap gap-2 mt-2">
+              {d.data.stack.map((s) => <li class="badge badge-ghost badge-sm">{s}</li>)}
+            </ul>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

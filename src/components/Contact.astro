@@ -1,0 +1,20 @@
+---
+import { site, bookingHref } from '../data/site';
+---
+<section id="contact" class="py-24 relative overflow-hidden">
+  <div class="chessboard chessboard-fade absolute inset-0 -z-10" aria-hidden="true"></div>
+  <div class="max-w-3xl mx-auto px-4 text-center">
+    <span class="glyph text-6xl text-primary" aria-hidden="true">♞</span>
+    <h2 class="font-display text-3xl sm:text-5xl font-semibold mt-4 text-balance">À vous de jouer.</h2>
+    <p class="mt-5 text-lg text-base-content/80 text-pretty">
+      Un projet de site, une boutique, une question sur l'IA ou une formation DIT ? Réservez un appel découverte gratuit
+      de 30 minutes. On regarde ensemble votre position et le meilleur prochain coup.
+    </p>
+    <div class="mt-10 flex flex-wrap justify-center gap-3">
+      <a href={bookingHref} class="btn btn-primary btn-lg">Réserver un créneau</a>
+      <a href={site.phoneHref} class="btn btn-outline btn-lg">Appeler le {site.phone}</a>
+      {site.email && <a href={`mailto:${site.email}`} class="btn btn-outline btn-lg">Écrire un e-mail</a>}
+    </div>
+    <p class="mt-6 text-sm opacity-60">{site.location}</p>
+  </div>
+</section>

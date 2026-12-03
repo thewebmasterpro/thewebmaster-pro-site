@@ -1,0 +1,49 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import { bookingHref } from '../data/site';
+
+const steps = [
+  { n: '1', t: 'Appel découverte', d: 'Gratuit et sans engagement. Vous me présentez votre projet, votre niveau et vos objectifs.' },
+  { n: '2', t: 'Estimation', d: 'Vous recevez une estimation pour réaliser votre projet ensemble : nombre de séances, durée, budget.' },
+  { n: '3', t: 'Scope & déroulé', d: 'On définit ensemble le périmètre du projet et le programme de la formation, séance par séance.' },
+  { n: '4', t: 'Séances en duo', d: 'On construit votre site ou votre outil ensemble. Vous faites, je guide, on avance pour de vrai.' },
+  { n: '5', t: 'Feuille de route', d: 'Après chaque séance, vous recevez une feuille de route : ce que vous faites avant le prochain rendez-vous.' },
+];
+---
+<section id="dit" class="py-24 bg-base-200 relative overflow-hidden">
+  <div class="chessboard absolute inset-0 opacity-40 -z-0 [mask-image:linear-gradient(to_left,black,transparent_60%)]" aria-hidden="true"></div>
+  <div class="max-w-6xl mx-auto px-4 relative">
+    <div class="grid lg:grid-cols-[1fr_1.3fr] gap-14 items-start">
+      <div class="lg:sticky lg:top-28">
+        <SectionHeading
+          eyebrow="Formations DIT · Do It Together"
+          title="On joue la partie ensemble."
+          intro="Pas un cours théorique, pas un projet livré clé en main : on réalise votre projet à deux. Vous repartez avec un résultat concret et les compétences pour le faire vivre."
+        />
+        <ul class="space-y-3 text-base-content/80 -mt-4">
+          <li class="flex gap-3"><span class="text-primary" aria-hidden="true">✓</span>Votre projet réel, pas un exercice</li>
+          <li class="flex gap-3"><span class="text-primary" aria-hidden="true">✓</span>Un rythme adapté à votre agenda</li>
+          <li class="flex gap-3"><span class="text-primary" aria-hidden="true">✓</span>WordPress, SEO, réseaux sociaux ou IA</li>
+          <li class="flex gap-3"><span class="text-primary" aria-hidden="true">✓</span>Autonome à la fin, accompagné pendant</li>
+        </ul>
+        <a href={bookingHref} class="btn btn-primary mt-8">Planifier mon appel découverte</a>
+      </div>
+      <ol class="timeline timeline-vertical timeline-compact">
+        {steps.map((s, i) => (
+          <li>
+            {i > 0 && <hr class="bg-primary/40" />}
+            <div class="timeline-middle">
+              <span class="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-content font-semibold">{s.n}</span>
+            </div>
+            <div class="timeline-end timeline-box bg-base-100 border-base-300 mb-6 ml-2 p-5 w-full">
+              <h3 class="font-display text-lg font-semibold">{s.t}</h3>
+              <p class="text-base-content/75 mt-1">{s.d}</p>
+              {i === steps.length - 1 && <p class="text-xs mt-3 text-primary">↺ Séance après séance, jusqu'à la mise en ligne de votre projet.</p>}
+            </div>
+            {i < steps.length - 1 && <hr class="bg-primary/40" />}
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
