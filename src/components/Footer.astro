@@ -1,0 +1,31 @@
+---
+import Logo from './Logo.astro';
+import { site, nav } from '../data/site';
+const year = new Date().getFullYear();
+---
+<footer class="border-t border-base-300 bg-base-200">
+  <div class="max-w-6xl mx-auto px-4 py-12 grid gap-10 md:grid-cols-3">
+    <div class="space-y-3">
+      <Logo />
+      <p class="text-sm opacity-70 max-w-xs">{site.tagline} Webmaster WordPress & sur-mesure, basé à {site.location}.</p>
+    </div>
+    <nav aria-label="Pied de page">
+      <h2 class="footer-title text-sm">Plan du site</h2>
+      <ul class="space-y-2 text-sm">
+        {nav.map((item) => <li><a class="link link-hover" href={item.href}>{item.label}</a></li>)}
+      </ul>
+    </nav>
+    <div>
+      <h2 class="footer-title text-sm">Contact</h2>
+      <ul class="space-y-2 text-sm">
+        <li><a class="link link-hover" href={site.phoneHref}>{site.phone}</a></li>
+        {site.email && <li><a class="link link-hover" href={`mailto:${site.email}`}>{site.email}</a></li>}
+        <li class="opacity-70">{site.location}</li>
+      </ul>
+      <ul class="flex gap-4 mt-4 text-sm">
+        {site.socials.map((s) => <li><a class="link link-hover" href={s.href} rel="noopener" target="_blank">{s.label}</a></li>)}
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-base-300 py-4 text-center text-xs opacity-60">© {year} {site.name}. Tous droits réservés.</div>
+</footer>

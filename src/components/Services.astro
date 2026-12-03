@@ -1,0 +1,95 @@
+---
+import SectionHeading from './SectionHeading.astro';
+
+const services = [
+  {
+    glyph: '♜',
+    piece: 'La Tour',
+    title: 'Sites web',
+    text: "Sites vitrines solides et rapides, faciles à mettre à jour par votre équipe. La structure sur laquelle tout le reste s'appuie.",
+    points: ['Design sur-mesure', 'Responsive & accessible', 'Formation à l’édition'],
+  },
+  {
+    glyph: '♛',
+    piece: 'La Dame',
+    title: 'E-commerce',
+    text: 'Boutiques WooCommerce ou sur-mesure, de la fiche produit au paiement Bancontact. La pièce la plus polyvalente de votre jeu.',
+    points: ['WooCommerce', 'Paiements & livraisons', 'Tunnel de vente optimisé'],
+  },
+  {
+    glyph: '♝',
+    piece: 'Le Fou',
+    title: 'SEO',
+    text: 'Référencement naturel technique, contenu et local. Une stratégie en longue diagonale, qui paie dans la durée.',
+    points: ['Audit technique', 'SEO local Bruxelles', 'Contenu & maillage'],
+  },
+  {
+    glyph: '♞',
+    piece: 'Le Cavalier',
+    title: 'SEA',
+    text: 'Campagnes Google Ads et Meta Ads pour sauter les étapes et toucher vos clients dès maintenant.',
+    points: ['Google Ads', 'Meta Ads', 'Suivi des conversions'],
+  },
+  {
+    glyph: '♟',
+    piece: 'Les Pions',
+    title: 'Community management',
+    text: "Une présence régulière sur les réseaux sociaux. Case après case, les pions avancent et finissent par faire la différence.",
+    points: ['Calendrier éditorial', 'Création de contenus', 'Animation de communauté'],
+  },
+  {
+    glyph: '♚',
+    piece: 'Le Roi',
+    title: 'Maintenance & sécurité',
+    text: "Votre site est votre roi : on le protège. Mises à jour, sauvegardes, surveillance et dépannage WordPress.",
+    points: ['Mises à jour & sauvegardes', 'Sécurité & monitoring', 'SOS WordPress'],
+  },
+];
+---
+<section id="services" class="py-24 bg-base-200">
+  <div class="max-w-6xl mx-auto px-4">
+    <SectionHeading
+      eyebrow="Services"
+      title="Chaque pièce a son rôle sur l'échiquier."
+      intro="Je m'occupe de votre présence en ligne de bout en bout, ou seulement des pièces qui vous manquent."
+    />
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {services.map((s) => (
+        <article class="card bg-base-100 border border-base-300 hover:border-primary/50 transition-colors">
+          <div class="card-body">
+            <div class="flex items-center gap-3">
+              <span class="glyph text-4xl text-primary" aria-hidden="true">{s.glyph}</span>
+              <div>
+                <p class="text-xs uppercase tracking-widest opacity-60">{s.piece}</p>
+                <h3 class="card-title font-display text-xl">{s.title}</h3>
+              </div>
+            </div>
+            <p class="text-base-content/75 mt-2">{s.text}</p>
+            <ul class="mt-3 flex flex-wrap gap-2">
+              {s.points.map((p) => <li class="badge badge-ghost badge-sm">{p}</li>)}
+            </ul>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-2 mt-16">
+      <div class="rounded-box border border-primary/30 bg-base-100 p-8">
+        <p class="badge badge-primary mb-4">Spécialité</p>
+        <h3 class="font-display text-2xl font-semibold">WordPress, l'ouverture classique</h3>
+        <p class="mt-3 text-base-content/75">
+          Éprouvé, flexible et simple à prendre en main. WordPress est mon terrain de jeu principal : thèmes, Gutenberg,
+          WooCommerce, performance, sécurité et migrations. Vous gardez la main sur votre contenu.
+        </p>
+      </div>
+      <div class="rounded-box border border-accent/40 bg-base-100 p-8">
+        <p class="badge badge-accent mb-4">Sur-mesure</p>
+        <h3 class="font-display text-2xl font-semibold">Le vibe coding, le coup inattendu</h3>
+        <p class="mt-3 text-base-content/75">
+          Quand WordPress ne suffit pas, je développe du sur-mesure en m'appuyant sur l'IA : applications, outils internes,
+          configurateurs, intégrations. Plus vite qu'un développement classique, sans sacrifier la qualité ni la sécurité.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>

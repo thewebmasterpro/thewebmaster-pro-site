@@ -1,0 +1,13 @@
+---
+import { pieces, type Piece } from '../data/pieces';
+interface Props { piece: Piece; cover?: string; alt: string; class?: string }
+const { piece, cover, alt, class: cls } = Astro.props;
+---
+{cover ? (
+  <img src={cover} alt={alt} loading="lazy" class:list={['w-full h-full object-cover', cls]} />
+) : (
+  <div class:list={['relative w-full h-full bg-base-300 flex items-center justify-center overflow-hidden', cls]} role="img" aria-label={alt}>
+    <div class="chessboard absolute inset-0 opacity-70" style="--sq: 1.5rem" aria-hidden="true"></div>
+    <span class="glyph relative text-7xl text-primary drop-shadow-lg" aria-hidden="true">{pieces[piece]}</span>
+  </div>
+)}

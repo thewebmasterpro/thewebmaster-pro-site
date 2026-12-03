@@ -1,0 +1,41 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import DemoCover from '../../components/DemoCover.astro';
+import { bookingHref } from '../../data/site';
+
+export async function getStaticPaths() {
+  const demos = await getCollection('demos', ({ data }) => !data.draft);
+  return demos.map((demo) => ({ params: { slug: demo.id }, props: { demo } }));
+}
+
+const { demo } = Astro.props;
+const { Content } = await render(demo);
+---
+<Layout title={`${demo.data.title} (démo)`} description={demo.data.summary}>
+  <article class="max-w-3xl mx-auto px-4 py-16">
+    <div class="breadcrumbs text-sm mb-6">
+      <ul><li><a href="/">Accueil</a></li><li><a href="/#portfolio">Portfolio</a></li><li>{demo.data.title}</li></ul>
+    </div>
+    <div class="flex items-center gap-2 mb-4">
+      <span class="badge badge-primary">Démo</span>
+      <span class="badge badge-outline">{demo.data.category}</span>
+    </div>
+    <h1 class="font-display text-4xl sm:text-5xl font-semibold leading-tight text-balance">{demo.data.title}</h1>
+    <p class="mt-4 text-lg text-base-content/80">{demo.data.summary}</p>
+    <figure class="aspect-[16/9] rounded-box overflow-hidden border border-base-300 mt-10">
+      <DemoCover piece={demo.data.piece} cover={demo.data.cover} alt={`Visuel de la démo ${demo.data.title}`} />
+    </figure>
+    <ul class="flex flex-wrap gap-2 mt-6">
+      {demo.data.stack.map((s) => <li class="badge badge-ghost">{s}</li>)}
+    </ul>
+    <div class="prose-demo mt-10 space-y-4 text-base-content/85 [&_h2]:font-display [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-base-content [&_h2]:mt-10 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1 [&_blockquote]:border-l-4 [&_blockquote]:border-primary [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:opacity-80">
+      <Content />
+    </div>
+    <div class="mt-12 flex flex-wrap gap-3">
+      {demo.data.demoUrl && <a href={demo.data.demoUrl} class="btn btn-primary" target="_blank" rel="noopener">Voir la démo en ligne</a>}
+      <a href={bookingHref} class:list={['btn', demo.data.demoUrl ? 'btn-outline' : 'btn-primary']}>Un projet similaire ? Parlons-en</a>
+      <a href="/#portfolio" class="btn btn-ghost">← Toutes les démos</a>
+    </div>
+  </article>
+</Layout>
