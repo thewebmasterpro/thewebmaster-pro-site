@@ -9,13 +9,12 @@ export const site = {
   phoneHref: 'tel:+32491348143',
   // Laissez vide pour masquer l'e-mail sur le site.
   email: 'contact@thewebmaster.pro',
-  // Lien de prise de rendez-vous externe (Cal.com, Calendly…). Vide = module intégré /rendez-vous/.
-  bookingUrl: '',
-  // Envoi des demandes de rendez-vous. Avec un endpoint (Web3Forms, Formspree…), la demande part
-  // directement depuis le site. Sans endpoint, le module ouvre un e-mail pré-rempli vers `email`.
-  bookingForm: {
-    endpoint: '', // ex. 'https://api.web3forms.com/submit' ou 'https://formspree.io/f/xxxxxx'
-    accessKey: '', // clé publique Web3Forms (laisser vide pour Formspree)
+  // Prise de rendez-vous via Cal.com (ou une instance Cal.diy auto-hébergée).
+  cal: {
+    // Lien de l'événement, sans le domaine : « utilisateur/type-d-evenement ». Vide = page sans agenda.
+    link: '',
+    // Cal.com hébergé : https://app.cal.com. Cal.diy auto-hébergé : l'URL de votre instance.
+    origin: 'https://app.cal.com',
   },
   location: 'Bruxelles, Belgique',
   socials: [
@@ -34,4 +33,4 @@ export const nav = [
   { label: 'Rendez-vous', href: '/rendez-vous/' },
 ];
 
-export const bookingHref = site.bookingUrl || '/rendez-vous/';
+export const bookingHref = '/rendez-vous/';

@@ -23,17 +23,22 @@ npm run build    # site statique dans dist/
 
 ## Prise de rendez-vous (`/rendez-vous/`)
 
-Le module calcule les créneaux côté navigateur, toujours en heure de Bruxelles (heure d'été gérée), et affiche l'heure locale du visiteur s'il est dans un autre fuseau.
+La page intègre l'agenda **Cal.com** (embed inline, thème sombre aux couleurs du site). Cal.com gère les créneaux, la synchro avec votre agenda, les confirmations, rappels, reports et annulations.
 
-- **Horaires, durée, délai minimum, jours fermés** : `src/data/availability.ts`
-- **Objets de rendez-vous proposés** : `meetingTypes` dans le même fichier
-- **Envoi des demandes** : `bookingForm` dans `src/data/site.ts`
-  - sans configuration, le bouton ouvre un e-mail pré-rempli vers `contact@thewebmaster.pro` ;
-  - avec [Web3Forms](https://web3forms.com) (gratuit) : `endpoint: 'https://api.web3forms.com/submit'` et votre `accessKey` ; la demande arrive directement dans votre boîte mail ;
-  - avec Formspree : `endpoint: 'https://formspree.io/f/xxxx'`, `accessKey` vide.
-- Le visiteur peut télécharger un fichier `.ics` pour ajouter le rendez-vous à son agenda.
+Configuration dans `src/data/site.ts` :
 
-Limite : le site étant statique, il ne connaît pas votre agenda. Un créneau déjà pris reste affiché ; chaque demande est donc à confirmer par e-mail. Pour une synchronisation automatique avec Google Agenda, renseignez `bookingUrl` avec un lien Cal.com ou Calendly : tous les boutons « Appel découverte » pointeront vers ce lien.
+```ts
+cal: {
+  link: 'votre-utilisateur/appel-decouverte', // lien de l'événement, sans le domaine
+  origin: 'https://app.cal.com',               // ou l'URL de votre instance Cal.diy
+},
+```
+
+Tant que `link` est vide, la page affiche le téléphone et l'e-mail à la place de l'agenda.
+
+Le résumé des horaires affiché à côté de l'agenda se trouve dans `src/data/availability.ts` : gardez-le en phase avec vos disponibilités Cal.com.
+
+**Cal.diy** (version open source auto-hébergée) : renseignez l'URL de votre instance dans `origin`, le script est chargé depuis `<origin>/embed/embed.js`.
 
 ## Ajouter une démo au portfolio
 
