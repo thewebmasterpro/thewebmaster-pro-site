@@ -9,13 +9,6 @@ export const site = {
   phoneHref: 'tel:+32491348143',
   // Laissez vide pour masquer l'e-mail sur le site.
   email: 'contact@thewebmaster.pro',
-  // Prise de rendez-vous via Cal.com (ou une instance Cal.diy auto-hébergée).
-  cal: {
-    // Lien de l'événement, sans le domaine : « utilisateur/type-d-evenement ». Vide = page sans agenda.
-    link: '',
-    // Cal.com hébergé : https://app.cal.com. Cal.diy auto-hébergé : l'URL de votre instance.
-    origin: 'https://app.cal.com',
-  },
   location: 'Bruxelles, Belgique',
   socials: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/company/thewebmaster' },

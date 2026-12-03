@@ -1,0 +1,199 @@
+---
+import '../styles/global.css';
+import { site } from '../data/site';
+---
+<!doctype html>
+<html lang="fr" data-theme="echiquier">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Admin · Rendez-vous</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="bg-base-100 text-base-content font-sans min-h-screen" data-site={site.name}>
+    <!-- Connexion -->
+    <main id="login" class="hidden min-h-screen flex items-center justify-center p-4">
+      <form id="login-form" class="card bg-base-200 border border-base-300 w-full max-w-sm">
+        <div class="card-body gap-4">
+          <h1 class="card-title font-display text-2xl"><span class="glyph text-primary" aria-hidden="true">♚</span> Admin</h1>
+          <label>
+            <span class="text-sm mb-1 block">Mot de passe</span>
+            <input name="password" type="password" required autocomplete="current-password" class="input w-full" />
+          </label>
+          <p id="login-error" class="text-error text-sm hidden"></p>
+          <button class="btn btn-primary">Se connecter</button>
+        </div>
+      </form>
+    </main>
+
+    <!-- Tableau de bord -->
+    <div id="app" class="hidden">
+      <header class="navbar border-b border-base-300 px-4">
+        <div class="flex-1 font-display text-lg font-semibold"><span class="glyph text-primary mr-2" aria-hidden="true">♚</span>Rendez-vous</div>
+        <button id="refresh" class="btn btn-ghost btn-sm">Actualiser</button>
+        <button id="logout" class="btn btn-ghost btn-sm">Déconnexion</button>
+      </header>
+      <main class="max-w-4xl mx-auto p-4 space-y-6">
+        <div role="tablist" class="tabs tabs-box w-fit" id="tabs">
+          <button role="tab" class="tab tab-active" data-filter="pending">En attente <span class="badge badge-sm badge-primary ml-2" id="count-pending">0</span></button>
+          <button role="tab" class="tab" data-filter="upcoming">Confirmés à venir</button>
+          <button role="tab" class="tab" data-filter="all">Historique</button>
+        </div>
+        <div id="list" class="space-y-3"></div>
+      </main>
+    </div>
+
+    <script>
+      type Status = 'pending' | 'confirmed' | 'refused';
+      interface Booking {
+        id: number;
+        start_at: string;
+        first_name: string;
+        last_name: string;
+        phone: string;
+        email: string;
+        status: Status;
+        created_at: string;
+      }
+
+      const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+      const tz = 'Europe/Brussels';
+      const fmt = (iso: string) =>
+        new Intl.DateTimeFormat('fr-BE', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+      const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+
+      let bookings: Booking[] = [];
+      let filter: 'pending' | 'upcoming' | 'all' = 'pending';
+
+      function show(view: 'login' | 'app') {
+        $('login').classList.toggle('hidden', view !== 'login');
+        $('app').classList.toggle('hidden', view !== 'app');
+      }
+
+      async function load() {
+        const res = await fetch('/api/admin/bookings', { headers: { Accept: 'application/json' } });
+        if (res.status === 401) return show('login');
+        bookings = (await res.json()).bookings;
+        show('app');
+        render();
+      }
+
+      const badge: Record<Status, string> = {
+        pending: '<span class="badge badge-warning">En attente</span>',
+        confirmed: '<span class="badge badge-success">Confirmé</span>',
+        refused: '<span class="badge badge-ghost">Refusé</span>',
+      };
+
+      function confirmMail(b: Booking) {
+        const subject = `Confirmation de votre rendez-vous du ${fmt(b.start_at)}`;
+        const body = `Bonjour ${b.first_name},\n\nJe vous confirme notre rendez-vous le ${fmt(b.start_at)} (heure de Bruxelles).\n\nÀ très vite,\n${document.body.dataset.site}`;
+        return `mailto:${b.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      }
+
+      function render() {
+        const now = Date.now();
+        $('count-pending').textContent = String(bookings.filter((b) => b.status === 'pending' && Date.parse(b.start_at) > now).length);
+        const list = bookings.filter((b) =>
+          filter === 'pending' ? b.status === 'pending' && Date.parse(b.start_at) > now
+          : filter === 'upcoming' ? b.status === 'confirmed' && Date.parse(b.start_at) > now
+          : true,
+        );
+        if (filter === 'all') list.sort((x, y) => y.start_at.localeCompare(x.start_at));
+        const el = $('list');
+        if (!list.length) {
+          el.innerHTML = '<p class="opacity-60 py-10 text-center">Rien à afficher.</p>';
+          return;
+        }
+        el.innerHTML = list
+          .map((b) => {
+            const past = Date.parse(b.start_at) < now;
+            const actions =
+              b.status === 'pending'
+                ? `<button class="btn btn-success btn-sm" data-id="${b.id}" data-status="confirmed">Valider</button>
+                   <button class="btn btn-ghost btn-sm" data-id="${b.id}" data-status="refused">Refuser</button>`
+                : b.status === 'confirmed'
+                  ? `<a class="btn btn-outline btn-sm" href="${esc(confirmMail(b))}">E-mail de confirmation</a>
+                     ${past ? '' : `<button class="btn btn-ghost btn-sm" data-id="${b.id}" data-status="refused">Annuler</button>`}`
+                  : past ? '' : `<button class="btn btn-ghost btn-sm" data-id="${b.id}" data-status="pending">Remettre en attente</button>`;
+            return `<article class="card bg-base-200 border border-base-300 ${past ? 'opacity-60' : ''}">
+              <div class="card-body p-5 gap-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <h2 class="font-semibold first-letter:uppercase">${esc(fmt(b.start_at))}</h2>
+                  ${badge[b.status]}
+                </div>
+                <p class="text-lg">${esc(b.first_name)} ${esc(b.last_name)}</p>
+                <p class="text-sm flex flex-wrap gap-x-4 gap-y-1">
+                  <a class="link" href="tel:${esc(b.phone.replace(/\s/g, ''))}">${esc(b.phone)}</a>
+                  <a class="link" href="mailto:${esc(b.email)}">${esc(b.email)}</a>
+                </p>
+                <div class="card-actions mt-2">${actions}</div>
+              </div>
+            </article>`;
+          })
+          .join('');
+      }
+
+      $('list').addEventListener('click', async (e) => {
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-id]');
+        if (!btn) return;
+        btn.disabled = true;
+        const res = await fetch(`/api/admin/bookings/${btn.dataset.id}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: btn.dataset.status }),
+        });
+        if (res.status === 409) alertBox('Ce créneau a été repris entre-temps.');
+        await load();
+        // Après validation, propose directement l'e-mail de confirmation
+        if (res.ok && btn.dataset.status === 'confirmed') {
+          const b = bookings.find((x) => String(x.id) === btn.dataset.id);
+          if (b) window.location.href = confirmMail(b);
+        }
+      });
+
+      function alertBox(msg: string) {
+        const d = document.createElement('div');
+        d.className = 'toast toast-top toast-center';
+        d.innerHTML = `<div class="alert alert-warning">${esc(msg)}</div>`;
+        document.body.appendChild(d);
+        setTimeout(() => d.remove(), 4000);
+      }
+
+      $('tabs').addEventListener('click', (e) => {
+        const t = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-filter]');
+        if (!t) return;
+        filter = t.dataset.filter as typeof filter;
+        document.querySelectorAll('#tabs .tab').forEach((x) => x.classList.toggle('tab-active', x === t));
+        render();
+      });
+
+      $<HTMLFormElement>('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const password = new FormData(e.target as HTMLFormElement).get('password');
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password }),
+        });
+        const err = $('login-error');
+        if (!res.ok) {
+          err.textContent = res.status === 429 ? 'Trop de tentatives, réessayez dans 15 minutes.' : 'Mot de passe incorrect.';
+          err.classList.remove('hidden');
+          return;
+        }
+        err.classList.add('hidden');
+        load();
+      });
+
+      $('logout').addEventListener('click', async () => {
+        await fetch('/api/admin/logout', { method: 'POST' });
+        show('login');
+      });
+      $('refresh').addEventListener('click', load);
+      window.addEventListener('focus', () => !$('app').classList.contains('hidden') && load());
+
+      load();
+    </script>
+  </body>
+</html>

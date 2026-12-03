@@ -6,9 +6,13 @@ Site vitrine de **The Webmaster** (Bruxelles), construit avec [Astro](https://as
 
 ```bash
 npm install
-npm run dev      # http://localhost:4321
-npm run build    # site statique dans dist/
+cp .env.example .env   # puis remplir ADMIN_PASSWORD et SESSION_SECRET
+npm run dev            # http://localhost:4321
+npm run build          # pages statiques + serveur Node dans dist/
+npm start              # lance le serveur de production
 ```
+
+Node 22.13 ou plus récent est requis (SQLite intégré à Node).
 
 ## Modifier le contenu
 
@@ -21,24 +25,19 @@ npm run build    # site statique dans dist/
 | Formations DIT | `src/components/Dit.astro` |
 | FAQ | `src/components/Faq.astro` |
 
-## Prise de rendez-vous (`/rendez-vous/`)
+## Prise de rendez-vous et admin
 
-La page intègre l'agenda **Cal.com** (embed inline, thème sombre aux couleurs du site). Cal.com gère les créneaux, la synchro avec votre agenda, les confirmations, rappels, reports et annulations.
+- **`/rendez-vous/`** : le visiteur choisit un jour, un créneau de 30 min (heure de Bruxelles), puis donne prénom, nom, téléphone et e-mail. La demande est enregistrée « en attente » et le créneau disparaît de l'agenda.
+- **`/admin/`** (protégée par `ADMIN_PASSWORD`) : liste des demandes, boutons **Valider** / **Refuser**. Après validation, un e-mail de confirmation pré-rempli s'ouvre pour le client. Un refus ou une annulation libère le créneau.
+- **Horaires** : `src/data/availability.ts` (lun–ven 7h–9h et 16h–22h, sam–dim 8h–22h, délai minimum 12 h, 21 jours affichés). Le même fichier sert à l'affichage et à la vérification côté serveur.
+- **Données** : un fichier SQLite (`DATABASE_PATH`, par défaut `data/bookings.db`), créé automatiquement. Pensez à le sauvegarder (un simple `cp` ou `sqlite3 data/bookings.db .backup`).
 
-Configuration dans `src/data/site.ts` :
-
-```ts
-cal: {
-  link: 'votre-utilisateur/appel-decouverte', // lien de l'événement, sans le domaine
-  origin: 'https://app.cal.com',               // ou l'URL de votre instance Cal.diy
-},
-```
-
-Tant que `link` est vide, la page affiche le téléphone et l'e-mail à la place de l'agenda.
-
-Le résumé des horaires affiché à côté de l'agenda se trouve dans `src/data/availability.ts` : gardez-le en phase avec vos disponibilités Cal.com.
-
-**Cal.diy** (version open source auto-hébergée) : renseignez l'URL de votre instance dans `origin`, le script est chargé depuis `<origin>/embed/embed.js`.
+| Variable | Rôle |
+| --- | --- |
+| `ADMIN_PASSWORD` | Mot de passe de l'admin (12 caractères minimum) |
+| `SESSION_SECRET` | Secret de signature du cookie (`openssl rand -hex 32`) |
+| `DATABASE_PATH` | Chemin du fichier SQLite |
+| `HOST`, `PORT` | Adresse d'écoute du serveur Node (`127.0.0.1:4321`) |
 
 ## Ajouter une démo au portfolio
 
@@ -62,6 +61,18 @@ Le texte de la page de la démo, en Markdown.
 
 La démo apparaît automatiquement sur l'accueil et obtient sa page `/portfolio/ma-demo/`.
 
-## Déploiement
+## Déploiement sur un VPS
 
-Sortie 100 % statique (`dist/`) : compatible Netlify, Vercel, Cloudflare Pages, GitHub Pages ou un hébergement classique.
+```bash
+git clone https://github.com/thewebmasterpro/thewebmaster-pro-site /var/www/thewebmaster-pro-site
+cd /var/www/thewebmaster-pro-site
+npm ci && npm run build
+cp .env.example .env && nano .env      # ADMIN_PASSWORD, SESSION_SECRET
+sudo chown -R www-data: /var/www/thewebmaster-pro-site
+sudo cp deploy/thewebmaster.service /etc/systemd/system/ && sudo systemctl enable --now thewebmaster
+sudo cp deploy/nginx.conf /etc/nginx/sites-available/thewebmaster.pro
+sudo ln -s /etc/nginx/sites-available/thewebmaster.pro /etc/nginx/sites-enabled/
+sudo certbot --nginx -d thewebmaster.pro -d www.thewebmaster.pro
+```
+
+Mise à jour : `git pull && npm ci && npm run build && sudo systemctl restart thewebmaster`.

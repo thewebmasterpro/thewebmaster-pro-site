@@ -2,7 +2,7 @@
 title: "Devis Express — outil de devis"
 summary: "Démo d'application sur-mesure construite en vibe coding : un configurateur qui génère un devis PDF en quelques clics."
 category: "Application sur-mesure"
-stack: ["Astro", "Tailwind CSS", "daisyUI", "Supabase"]
+stack: ["Astro", "Tailwind CSS", "daisyUI", "SQLite"]
 piece: "cavalier"
 order: 30
 ---

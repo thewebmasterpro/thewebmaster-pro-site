@@ -1,83 +1,279 @@
 ---
 import { site } from '../data/site';
-import { availabilitySummary } from '../data/availability';
+import { availability } from '../data/availability';
 
-const { link, origin } = site.cal;
-const config = { link, origin: origin.replace(/\/$/, '') };
+// Résumé lisible des horaires, généré depuis la configuration
+const dayNames = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+const fmtRanges = (r: [string, string][]) => r.map(([a, b]) => `${a.replace(':00', 'h')}–${b.replace(':00', 'h')}`).join(' et ');
+const summary: { label: string; hours: string }[] = [];
+for (const d of [1, 2, 3, 4, 5, 6, 0]) {
+  const hours = availability.weekly[d]?.length ? fmtRanges(availability.weekly[d]) : 'Fermé';
+  const last = summary.at(-1);
+  if (last && last.hours === hours) last.label = `${last.label.split(' – ')[0]} – ${dayNames[d]}`;
+  else summary.push({ label: dayNames[d], hours });
+}
 ---
-<div class="grid gap-8 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
-  <div class="min-w-0 rounded-box border border-base-300 bg-base-200 overflow-hidden">
-    {link ? (
-      <div id="cal-booking" data-config={JSON.stringify(config)} class="min-h-[640px] w-full">
-        <div class="cal-loading flex flex-col items-center justify-center gap-4 py-32 text-base-content/70">
-          <span class="loading loading-spinner loading-lg text-primary"></span>
-          <p>Chargement de l'agenda…</p>
+<div id="booking" data-config={JSON.stringify({ availability, email: site.email, phone: site.phone })} class="grid gap-8 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_20rem] items-start">
+  <div class="space-y-10 min-w-0">
+    <div id="bk-steps" class="space-y-10">
+      <!-- 1. Jour -->
+      <section aria-labelledby="bk-day-title">
+        <h2 id="bk-day-title" class="font-display text-xl font-semibold mb-4 flex items-center gap-3">
+          <span class="badge badge-primary">1</span> Choisissez un jour
+        </h2>
+        <div class="flex items-center gap-2">
+          <button type="button" class="btn btn-ghost btn-square btn-sm" data-scroll="-1" aria-label="Jours précédents">‹</button>
+          <div id="bk-days" class="flex gap-2 overflow-x-auto scroll-smooth pb-2 snap-x flex-1" role="listbox" aria-label="Jours disponibles"></div>
+          <button type="button" class="btn btn-ghost btn-square btn-sm" data-scroll="1" aria-label="Jours suivants">›</button>
         </div>
-        <noscript>
-          <p class="p-8 text-center">
-            <a class="btn btn-primary" href={`${config.origin.replace('app.', '')}/${link}`}>Ouvrir l'agenda de réservation</a>
-          </p>
-        </noscript>
-      </div>
-    ) : (
-      <div class="p-10 text-center space-y-4">
-        <span class="glyph text-5xl text-primary" aria-hidden="true">♞</span>
-        <h2 class="font-display text-2xl font-semibold">L'agenda en ligne arrive bientôt.</h2>
-        <p class="text-base-content/75">En attendant, appelez-moi ou écrivez-moi pour fixer votre appel découverte.</p>
-        <div class="flex flex-wrap justify-center gap-3 pt-2">
-          <a href={site.phoneHref} class="btn btn-primary">Appeler le {site.phone}</a>
-          {site.email && <a href={`mailto:${site.email}?subject=${encodeURIComponent('Demande de rendez-vous')}`} class="btn btn-outline">Écrire un e-mail</a>}
+      </section>
+
+      <!-- 2. Créneau -->
+      <section aria-labelledby="bk-slot-title">
+        <h2 id="bk-slot-title" class="font-display text-xl font-semibold mb-1 flex items-center gap-3">
+          <span class="badge badge-primary">2</span> Choisissez un créneau
+        </h2>
+        <p class="text-sm opacity-70 mb-4">Heures affichées en heure de Bruxelles. <span id="bk-tz-note"></span></p>
+        <div id="bk-slots" class="space-y-5" aria-live="polite">
+          <span class="loading loading-dots text-primary"></span>
         </div>
-      </div>
-    )}
+      </section>
+
+      <!-- 3. Coordonnées -->
+      <section aria-labelledby="bk-form-title">
+        <h2 id="bk-form-title" class="font-display text-xl font-semibold mb-4 flex items-center gap-3">
+          <span class="badge badge-primary">3</span> Vos coordonnées
+        </h2>
+        <form id="bk-form" class="grid gap-4 sm:grid-cols-2" novalidate>
+          <label class="w-full">
+            <span class="mb-1 block text-sm">Prénom *</span>
+            <input name="firstName" required maxlength="100" autocomplete="given-name" class="input w-full" />
+          </label>
+          <label class="w-full">
+            <span class="mb-1 block text-sm">Nom *</span>
+            <input name="lastName" required maxlength="100" autocomplete="family-name" class="input w-full" />
+          </label>
+          <label class="w-full">
+            <span class="mb-1 block text-sm">Téléphone *</span>
+            <input name="phone" type="tel" required pattern="[+0-9 ().\/\-]{6,30}" autocomplete="tel" class="input w-full" />
+          </label>
+          <label class="w-full">
+            <span class="mb-1 block text-sm">E-mail *</span>
+            <input name="email" type="email" required maxlength="200" autocomplete="email" class="input w-full" />
+          </label>
+          <input type="text" name="website" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <label class="flex gap-3 items-start sm:col-span-2 text-sm cursor-pointer">
+            <input type="checkbox" name="consent" required class="checkbox checkbox-primary checkbox-sm mt-0.5" />
+            <span>J'accepte que mes coordonnées soient utilisées pour organiser ce rendez-vous. *</span>
+          </label>
+          <div id="bk-error" class="alert alert-error sm:col-span-2 hidden" role="alert"></div>
+          <div class="sm:col-span-2">
+            <button id="bk-submit" type="submit" class="btn btn-primary btn-lg w-full sm:w-auto" disabled>Envoyer ma demande</button>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <div id="bk-success" class="hidden rounded-box border border-success/40 bg-base-200 p-8 text-center" role="status" tabindex="-1">
+      <span class="glyph text-5xl text-primary" aria-hidden="true">♔</span>
+      <h2 class="font-display text-2xl font-semibold mt-4">Demande envoyée !</h2>
+      <p id="bk-success-text" class="mt-3 text-base-content/80"></p>
+    </div>
   </div>
 
+  <!-- Récapitulatif -->
   <aside class="lg:sticky lg:top-28 space-y-6">
     <div class="card bg-base-200 border border-base-300">
-      <div class="card-body text-sm">
-        <h2 class="font-semibold text-base">Disponibilités</h2>
-        <ul class="space-y-1">
-          {availabilitySummary.map((s) => <li class="flex justify-between gap-4"><span class="opacity-70">{s.days}</span><span>{s.hours}</span></li>)}
-        </ul>
-        <p class="opacity-60 mt-2">Heure de Bruxelles. L'agenda s'adapte automatiquement à votre fuseau.</p>
+      <div class="card-body">
+        <h2 class="card-title font-display">Votre rendez-vous</h2>
+        <p id="bk-summary" class="text-base-content/70">Sélectionnez un jour et un créneau.</p>
+        <p class="text-sm opacity-60">{availability.slotMinutes} minutes · en visio ou par téléphone</p>
       </div>
     </div>
     <div class="card bg-base-200 border border-base-300">
-      <div class="card-body text-sm space-y-2">
-        <h2 class="font-semibold text-base">Comment ça se passe ?</h2>
-        <p class="text-base-content/75">Choisissez un créneau : vous recevez aussitôt une confirmation par e-mail avec le lien de visio et l'invitation pour votre agenda.</p>
-        <p class="text-base-content/75">Un empêchement ? Le lien dans l'e-mail permet de déplacer ou d'annuler le rendez-vous.</p>
+      <div class="card-body text-sm">
+        <h2 class="font-semibold">Disponibilités</h2>
+        <ul class="space-y-1">
+          {summary.map((s) => <li class="flex justify-between gap-4"><span class="opacity-70">{s.label}</span><span>{s.hours}</span></li>)}
+        </ul>
+        <p class="opacity-60 mt-2">Heure de Bruxelles. Chaque demande est validée par e-mail.</p>
       </div>
     </div>
   </aside>
 </div>
 
 <script>
-  import EmbedSnippet from '@calcom/embed-snippet';
+  import { computeDays, type Availability, type Day } from '../lib/slots';
 
-  const el = document.getElementById('cal-booking');
-  if (el) {
-    const { link, origin } = JSON.parse(el.dataset.config!) as { link: string; origin: string };
-    const Cal = EmbedSnippet(`${origin}/embed/embed.js`) as any;
-    const ns = 'rdv';
-    Cal('init', ns, { origin });
-    Cal.ns[ns]('inline', {
-      elementOrSelector: '#cal-booking',
-      calLink: link,
-      config: { layout: 'month_view', theme: 'dark' },
-    });
-    Cal.ns[ns]('ui', {
-      theme: 'dark',
-      layout: 'month_view',
-      hideEventTypeDetails: false,
-      cssVarsPerTheme: {
-        dark: { 'cal-brand': '#e0b54f', 'cal-brand-emphasis': '#ecc86f', 'cal-brand-text': '#16130f' },
-        light: { 'cal-brand': '#b8892a' },
-      },
-    });
-    Cal.ns[ns]('on', {
-      action: 'linkReady',
-      callback: () => el.querySelector('.cal-loading')?.remove(),
-    });
+  const root = document.getElementById('booking')!;
+  const cfg = JSON.parse(root.dataset.config!) as { availability: Availability; email: string; phone: string };
+  const a = cfg.availability;
+  const tz = a.timeZone;
+  const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const daysEl = $('bk-days');
+  const slotsEl = $('bk-slots');
+  const form = $<HTMLFormElement>('bk-form');
+  const submit = $<HTMLButtonElement>('bk-submit');
+  const summary = $('bk-summary');
+  const errorEl = $('bk-error');
+
+  const fmtTime = (d: Date, zone = tz) =>
+    new Intl.DateTimeFormat('fr-BE', { timeZone: zone, hour: '2-digit', minute: '2-digit' }).format(d);
+  const fmtLong = (d: Date) =>
+    new Intl.DateTimeFormat('fr-BE', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' }).format(d);
+
+  if (userTz && userTz !== tz) $('bk-tz-note').textContent = `Votre heure locale (${userTz}) est indiquée entre parenthèses.`;
+
+  let days: Day[] = [];
+  let selectedDay: Day | undefined;
+  let selectedSlot: Date | undefined;
+
+  async function load() {
+    let taken = new Set<number>();
+    try {
+      const res = await fetch('/api/slots', { headers: { Accept: 'application/json' } });
+      if (res.ok) taken = new Set(((await res.json()).taken as string[]).map((s) => new Date(s).getTime()));
+    } catch {
+      /* hors ligne : on affiche quand même, le serveur refusera un créneau pris */
+    }
+    days = computeDays(a).map((d) => ({ ...d, slots: d.slots.filter((s) => !taken.has(s.getTime())) }));
+    if (!selectedDay || !days.some((d) => d.key === selectedDay!.key && d.slots.length)) {
+      selectedDay = days.find((d) => d.slots.length);
+    } else {
+      selectedDay = days.find((d) => d.key === selectedDay!.key);
+    }
+    if (selectedSlot && !selectedDay?.slots.some((s) => s.getTime() === selectedSlot!.getTime())) selectedSlot = undefined;
+    renderDays();
+    renderSlots();
+    update();
   }
+
+  function renderDays() {
+    daysEl.innerHTML = '';
+    for (const d of days) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('role', 'option');
+      const active = d.key === selectedDay?.key;
+      b.setAttribute('aria-selected', String(active));
+      b.disabled = d.slots.length === 0;
+      b.className = `btn h-auto py-3 flex-col gap-0.5 min-w-[4.5rem] snap-start ${active ? 'btn-primary' : 'btn-outline border-base-300'}`;
+      const wd = new Intl.DateTimeFormat('fr-BE', { timeZone: 'UTC', weekday: 'short' }).format(d.date);
+      const mo = new Intl.DateTimeFormat('fr-BE', { timeZone: 'UTC', month: 'short' }).format(d.date);
+      b.innerHTML = `<span class="text-xs uppercase opacity-80">${wd}</span><span class="text-xl font-semibold">${d.date.getUTCDate()}</span><span class="text-xs opacity-70">${mo}</span>`;
+      b.addEventListener('click', () => {
+        selectedDay = d;
+        selectedSlot = undefined;
+        renderDays();
+        renderSlots();
+        update();
+      });
+      daysEl.appendChild(b);
+    }
+  }
+
+  function renderSlots() {
+    slotsEl.innerHTML = '';
+    if (!selectedDay || selectedDay.slots.length === 0) {
+      slotsEl.innerHTML = `<p class="opacity-70">Aucun créneau disponible. Appelez-moi au ${cfg.phone}.</p>`;
+      return;
+    }
+    const hour = (s: Date) => Number(fmtTime(s).slice(0, 2));
+    const groups: [string, Date[]][] = [
+      ['Matin', selectedDay.slots.filter((s) => hour(s) < 12)],
+      ['Après-midi & soirée', selectedDay.slots.filter((s) => hour(s) >= 12)],
+    ];
+    for (const [label, list] of groups) {
+      if (!list.length) continue;
+      const wrap = document.createElement('div');
+      wrap.innerHTML = `<p class="text-xs uppercase tracking-widest opacity-60 mb-2">${label}</p>`;
+      const grid = document.createElement('div');
+      grid.className = 'grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2';
+      for (const s of list) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        const active = selectedSlot?.getTime() === s.getTime();
+        b.className = `btn btn-sm h-auto py-2 flex-col gap-0 ${active ? 'btn-primary' : 'btn-outline border-base-300'}`;
+        b.setAttribute('aria-pressed', String(active));
+        const local = userTz && userTz !== tz ? `<span class="text-[10px] opacity-70">(${fmtTime(s, userTz)})</span>` : '';
+        b.innerHTML = `<span>${fmtTime(s)}</span>${local}`;
+        b.addEventListener('click', () => {
+          selectedSlot = s;
+          renderSlots();
+          update();
+        });
+        grid.appendChild(b);
+      }
+      wrap.appendChild(grid);
+      slotsEl.appendChild(wrap);
+    }
+  }
+
+  function update() {
+    if (selectedSlot) {
+      const end = new Date(selectedSlot.getTime() + a.slotMinutes * 60_000);
+      summary.innerHTML = `<span class="block font-semibold text-base-content first-letter:uppercase">${fmtLong(selectedSlot)}</span>${fmtTime(selectedSlot)} – ${fmtTime(end)} <span class="opacity-60">(heure de Bruxelles)</span>`;
+    } else {
+      summary.textContent = 'Sélectionnez un jour et un créneau.';
+    }
+    submit.disabled = !selectedSlot;
+  }
+
+  root.querySelectorAll<HTMLButtonElement>('[data-scroll]').forEach((b) =>
+    b.addEventListener('click', () => daysEl.scrollBy({ left: Number(b.dataset.scroll) * daysEl.clientWidth * 0.8 })),
+  );
+
+  const messages: Record<string, string> = {
+    slot_taken: 'Ce créneau vient d’être réservé. Choisissez-en un autre.',
+    slot_closed: 'Ce créneau n’est plus disponible. Choisissez-en un autre.',
+    too_many_requests: 'Vous avez déjà plusieurs demandes en attente. Je reviens vers vous très vite.',
+    invalid_phone: 'Le numéro de téléphone semble invalide.',
+    invalid_email: 'L’adresse e-mail semble invalide.',
+  };
+
+  function showError(msg: string) {
+    errorEl.textContent = msg;
+    errorEl.classList.remove('hidden');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorEl.classList.add('hidden');
+    if (!selectedSlot) return showError('Choisissez un créneau.');
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
+    const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+    const when = `${fmtLong(selectedSlot)} à ${fmtTime(selectedSlot)}`;
+    submit.disabled = true;
+    submit.innerHTML = '<span class="loading loading-spinner"></span> Envoi…';
+    try {
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ ...data, start: selectedSlot.toISOString() }),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showError(messages[out.error] ?? `L’envoi a échoué. Réessayez ou appelez-moi au ${cfg.phone}.`);
+        if (out.error === 'slot_taken' || out.error === 'slot_closed') await load();
+        return;
+      }
+    } catch {
+      return showError(`Connexion impossible. Réessayez ou appelez-moi au ${cfg.phone}.`);
+    } finally {
+      submit.textContent = 'Envoyer ma demande';
+      submit.disabled = !selectedSlot;
+    }
+    $('bk-success-text').textContent = `Votre demande pour le ${when} (heure de Bruxelles) est bien enregistrée. Je la valide au plus vite et vous recevez une confirmation à ${data.email}.`;
+    $('bk-steps').classList.add('hidden');
+    const ok = $('bk-success');
+    ok.classList.remove('hidden');
+    ok.focus();
+  });
+
+  load();
 </script>
